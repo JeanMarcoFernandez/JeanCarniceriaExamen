@@ -1,0 +1,30 @@
+name: Despliegue automatico a S3
+
+# 1. El workflow se ejecuta en cada push a la rama main
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy:
+    # 2. Utiliza la versión más reciente de Ubuntu
+    runs-on: ubuntu-latest
+
+    steps:
+    # Paso 1: Descargar el código del repositorio en el servidor de GitHub
+    - name: Checkout del codigo
+      uses: actions/checkout@v4
+
+    # Paso 2: Configurar las credenciales de AWS usando los Secrets guardados
+    - name: Configurar credenciales de AWS
+      uses: aws-actions/configure-aws-credentials@v4
+      with:
+        aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+        aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+        aws-region: ${{ secrets.AWS_REGION }}
+
+    # Paso 3: Subir automáticamente los archivos al bucket S3
+    - name: Desplegar archivos a S3
+      run: |
+        aws s3 sync . s3://${{ secrets.S3_BUCKET }} --exclude ".git*" --delete
